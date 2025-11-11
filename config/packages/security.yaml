@@ -4,18 +4,23 @@ security:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        # used to reload user from session & other features (e.g. switch_user)
-        app_user_provider:
-            entity:
-                class: App\Entity\User
-                property: email
+        in_memory:
+            memory:
+                users:
+                    admin:
+                        password: '$2y$13$LIm3pUeq3yjEInYEsFJE3uDR69kQ90aOFLeoE538TuUqH0judWIHK' # password is 'fadhel'
+                        roles: ['ROLE_ADMIN']
+                    user:
+                        password: '$2y$13$hYQ3qHF72wAtlKu6IxFkk.9.3DcIHpObwGi3sQ36mgrQqB5.5njCi' # password is 'tahir'
+                        roles: ['ROLE_USER']
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
             lazy: true
-            provider: app_user_provider
+            http-basic: ~
+            provider: in_memory
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -25,9 +30,12 @@ security:
 
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
+
     access_control:
+        - { path: ^/dashboard, roles: [ROLE_USER, ROLE_ADMIN] } # Reference for my future Dashboard
+
         # - { path: ^/admin, roles: ROLE_ADMIN }
-         - { path: ^/dashboard, roles: ROLE_USER }
+        # - { path: ^/profile, roles: ROLE_USER }
 
 when@test:
     security:
